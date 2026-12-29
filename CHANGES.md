@@ -5,7 +5,7 @@
 * Fix `posix-unistd` `read`, `write`, `pread` and `pwrite` ignoring the buffer
   offset. `write` and `pwrite` could also overflow a C buffer.
 * Fix `posix-unistd` `execv`, `execve` and `execvp` passing unterminated argument
-  lists.
+  lists, and silently cutting arguments at the first NUL byte.
 * Fix `posix-unistd` file offsets and sizes being truncated to 32 bits.
 * Fix `posix-unistd` `readlink` overflowing its buffer when `max_len` is below
   1024, `confstr` returning a trailing NUL, and `gethostname` with names of the

@@ -83,3 +83,14 @@
  (package posix-unistd)
  (action
   (run %{exe:test_readlink_max_len.exe})))
+
+(executable
+ (name test_exec_nul)
+ (modules test_exec_nul)
+ (libraries unix posix-unistd))
+
+(rule
+ (alias citest)
+ (package posix-unistd)
+ (action
+  (run %{exe:test_exec_nul.exe})))

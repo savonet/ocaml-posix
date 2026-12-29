@@ -355,7 +355,9 @@ let getlogin_r ?(len = login_name_max) () =
 
 (* Calls [f] with a NULL-terminated array of C strings. The array only holds raw
    addresses: the strings must stay reachable until [f] returns. *)
-let with_string_array strings f =
+let with_string_array ~call strings f =
+  if List.exists (fun s -> String.contains s '\000') strings then
+    raise (Unix.Unix_error (Unix.EINVAL, call, ""));
   let strings = List.map CArray.of_string strings in
   let array =
     CArray.of_list (ptr char)
@@ -366,18 +368,18 @@ let with_string_array strings f =
   result
 
 let execv path args =
-  with_string_array (path :: args) (fun args ->
+  with_string_array ~call:"execv" (path :: args) (fun args ->
       ignore
         (Posix_errno.raise_on_neg ~call:"execv" (fun () -> execv path args)))
 
 let execve path args env =
-  with_string_array (path :: args) (fun args ->
-      with_string_array env (fun env ->
+  with_string_array ~call:"execve" (path :: args) (fun args ->
+      with_string_array ~call:"execve" env (fun env ->
           ignore
             (Posix_errno.raise_on_neg ~call:"execve" (fun () ->
                  execve path args env))))
 
 let execvp file args =
-  with_string_array (file :: args) (fun args ->
+  with_string_array ~call:"execvp" (file :: args) (fun args ->
       ignore
         (Posix_errno.raise_on_neg ~call:"execvp" (fun () -> execvp file args)))
