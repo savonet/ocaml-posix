@@ -5,7 +5,7 @@ module Def (F : Cstubs.FOREIGN) = struct
   module Types = Posix_getopt_types.Def (Posix_getopt_generated_types)
   include Types
 
-  let const_string_ptr = typedef (ptr string) "char * const *"
+  let const_string_ptr = typedef (ptr (ptr char)) "char * const *"
 
   let getopt =
     foreign "getopt" (int @-> const_string_ptr @-> string @-> returning int)
