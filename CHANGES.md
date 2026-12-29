@@ -10,6 +10,8 @@
 * Fix `posix-unistd` `readlink` overflowing its buffer when `max_len` is below
   1024, `confstr` returning a trailing NUL, and `gethostname` with names of the
   maximum length.
+* Fix `posix-getopt` crashing or returning wrong values when a garbage collection
+  happens while parsing, and reading past the end of the long options table.
 
 # 4.0.2 (2026-03-02)
 * Fixed segfault on 32bit architecture with enabled. LFS is enabled by default
