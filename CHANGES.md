@@ -15,8 +15,12 @@
 * Fix `posix-socket-unix` reading past the end of socket paths.
 * Fix `posix-resource` `getpriority` raising when the priority is -1.
 * Fix `posix-stat` `*at` functions ignoring `~dirfd:Unix.stdin`.
-* Fix errors reported by `clock_nanosleep` and `pthread_sigmask`.
+* Fix errors reported by `posix-time2` `clock_nanosleep` and `posix-signal`
+  `pthread_sigmask`.
+* Fix `posix-time2` `clock_nanosleep` failing on macOS when an absolute deadline
+  is in the past.
 * Fix `posix-time2` `select` accepting a file descriptor equal to `FD_SETSIZE`.
+* Remove the `dune-configurator` dependency from `posix-socket`.
 
 # 4.0.2 (2026-03-02)
 * Fixed segfault on 32bit architecture with enabled. LFS is enabled by default
