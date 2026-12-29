@@ -2,20 +2,12 @@ module Constants = Posix_base.Generators.Types (struct
   module Types = Posix_time2_constants.Def
 
   let c_headers =
-    {|
-#include <time.h>
+    Posix_base.clock_c_headers
+    ^ {|
 #include <sys/time.h>
 
-// Some macos are missing these defines:
+// macOS does not define TIMER_ABSTIME:
 #ifdef __MACH__
-
-#ifndef CLOCK_REALTIME
-#define CLOCK_REALTIME 0
-#endif
-
-#ifndef CLOCK_MONOTONIC
-#define CLOCK_MONOTONIC 1
-#endif
 
 #ifndef TIMER_ABSTIME
 #define TIMER_ABSTIME 1

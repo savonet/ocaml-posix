@@ -54,16 +54,20 @@ let () =
   ignore (Unix.write w (Bytes.of_string " ") 0 1);
   Thread.join th;
 
-  let timespec = clock_getres `Monotonic in
-  Printf.printf "Monotonic time clock resolution: %s\n%!"
-    (sprint_timespec timespec);
+  try
+    let timespec = clock_getres `Monotonic in
+    Printf.printf "Monotonic time clock resolution: %s\n%!"
+      (sprint_timespec timespec);
 
-  let timespec = clock_gettime `Monotonic in
-  Printf.printf "Monotonic time time: %s\n%!" (sprint_timespec timespec);
+    let timespec = clock_gettime `Monotonic in
+    Printf.printf "Monotonic time time: %s\n%!" (sprint_timespec timespec);
 
-  if Config.system <> "gnu" then (
-    let timespec = clock_getres `Process_cputime in
-    Printf.printf "Process clock resolution: %s\n%!" (sprint_timespec timespec);
+    if Config.system <> "gnu" then (
+      let timespec = clock_getres `Process_cputime in
+      Printf.printf "Process clock resolution: %s\n%!"
+        (sprint_timespec timespec);
 
-    let timespec = clock_gettime `Process_cputime in
-    Printf.printf "Process time: %s\n%!" (sprint_timespec timespec))
+      let timespec = clock_gettime `Process_cputime in
+      Printf.printf "Process time: %s\n%!" (sprint_timespec timespec))
+  with Unix.Unix_error (Unix.ENOSYS, call, _) ->
+    Printf.printf "%s is not available\n%!" call

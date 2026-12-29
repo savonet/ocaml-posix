@@ -15,6 +15,11 @@ val needs_lfs : bool
     commands. *)
 val c_flags : string list
 
+(** C headers for generators that use [clockid_t], the [CLOCK_*] constants or
+    the [clock_*] functions. Includes [<time.h>]. On macOS before 10.12, which
+    has none of these, it defines them with functions failing with [ENOSYS]. *)
+val clock_c_headers : string
+
 (** Utilities modules to build ctypes bindings. *)
 
 (** Module used to define stubs generators. See: {!Posix_uname_stubs} and

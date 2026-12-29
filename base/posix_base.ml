@@ -8,6 +8,42 @@ let c_flags =
     (fun s -> s <> "")
     [Clibs_include_path.c_flags; Lfs_detect.c_flags]
 
+let clock_c_headers =
+  {|
+#include <errno.h>
+#include <time.h>
+
+#if defined(__APPLE__) && !defined(CLOCK_REALTIME)
+typedef unsigned int clockid_t;
+
+#define CLOCK_REALTIME 0
+#define CLOCK_MONOTONIC 6
+#define CLOCK_PROCESS_CPUTIME_ID 12
+#define CLOCK_THREAD_CPUTIME_ID 16
+
+static inline int clock_getres(clockid_t clock_id, struct timespec *resolution) {
+  (void)clock_id;
+  (void)resolution;
+  errno = ENOSYS;
+  return -1;
+}
+
+static inline int clock_gettime(clockid_t clock_id, struct timespec *time) {
+  (void)clock_id;
+  (void)time;
+  errno = ENOSYS;
+  return -1;
+}
+
+static inline int clock_settime(clockid_t clock_id, const struct timespec *time) {
+  (void)clock_id;
+  (void)time;
+  errno = ENOSYS;
+  return -1;
+}
+#endif
+|}
+
 module Generators = struct
   module type TypesDef = sig
     module Types : Cstubs.Types.BINDINGS
