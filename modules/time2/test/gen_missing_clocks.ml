@@ -31,7 +31,8 @@ int main(void) {
   clockid_t clocks[] = {CLOCK_REALTIME, CLOCK_MONOTONIC,
                         CLOCK_PROCESS_CPUTIME_ID, CLOCK_THREAD_CPUTIME_ID};
   struct timespec time = {0, 0};
-  for (size_t i = 0; i < sizeof(clocks) / sizeof(clocks[0]); i++) {
+  size_t i;
+  for (i = 0; i < sizeof(clocks) / sizeof(clocks[0]); i++) {
     CHECK_ENOSYS(clock_getres(clocks[i], &time));
     CHECK_ENOSYS(clock_gettime(clocks[i], &time));
     CHECK_ENOSYS(clock_settime(clocks[i], &time));
