@@ -27,4 +27,4 @@
 (rule
  (targets config.h)
  (action
-  (run ./config/discover.exe)))
+  (runexec ./config/discover.exe)))

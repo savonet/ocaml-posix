@@ -17,7 +17,7 @@
 (rule
  (targets config.h)
  (action
-  (run ../config/discover.exe)))
+  (runexec ../config/discover.exe)))
 
 (rule
  (targets gen_types_c)

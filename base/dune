@@ -20,6 +20,25 @@
     %{lib:ctypes:ctypes_cstubs_internals.h}))))
 
 (rule
+ (targets check_target_exec.exe)
+ (deps check_target_exec.c)
+ (action
+  (run
+   %{ocaml-config:c_compiler}
+   "-DBUILD_CONTEXT=\"%{context_name}\""
+   -o
+   %{targets}
+   check_target_exec.c)))
+
+(rule
+ (targets target_exec_checked)
+ (deps check_target_exec.exe)
+ (action
+  (with-stdout-to
+   %{targets}
+   (run ./check_target_exec.exe %{context_name}))))
+
+(rule
  (targets target_system_detect.exe)
  (deps target_system_detect.c)
  (action
@@ -90,7 +109,7 @@
 
 (rule
  (targets c_flags)
- (deps gen_config.exe)
+ (deps target_exec_checked gen_config.exe)
  (action
   (with-stdout-to
    %{targets}
@@ -99,6 +118,7 @@
 (rule
  (targets system_detect.ml)
  (deps
+  target_exec_checked
   (:gen target_system_detect.exe))
  (action
   (with-stdout-to
