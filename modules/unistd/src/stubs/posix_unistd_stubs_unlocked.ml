@@ -4,7 +4,7 @@ module Def (F : Cstubs.FOREIGN) = struct
   open F
 
   (* Type alias to fix const char ** vs char *const * mismatch *)
-  let argv_t = typedef (ptr string) "char*const*"
+  let argv_t = typedef (ptr (ptr char)) "char*const*"
 
   (* Basic I/O operations *)
   let read = foreign "read" (int @-> ptr char @-> int @-> returning int)
@@ -12,16 +12,20 @@ module Def (F : Cstubs.FOREIGN) = struct
 
   (* Positioned I/O *)
   let pread =
-    foreign "pread" (int @-> ptr char @-> int @-> int @-> returning int)
+    foreign "pread"
+      (int @-> ptr char @-> int @-> Posix_types.off_t @-> returning int)
 
   let pwrite =
-    foreign "pwrite" (int @-> ptr char @-> int @-> int @-> returning int)
+    foreign "pwrite"
+      (int @-> ptr char @-> int @-> Posix_types.off_t @-> returning int)
 
   let readlink =
     foreign "readlink" (string @-> ptr char @-> int @-> returning int)
 
   (* File positioning *)
-  let lseek = foreign "lseek" (int @-> int @-> int @-> returning int)
+  let lseek =
+    foreign "lseek"
+      (int @-> Posix_types.off_t @-> int @-> returning Posix_types.off_t)
 
   (* Process operations *)
   let fork = foreign "fork" (void @-> returning int)

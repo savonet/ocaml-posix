@@ -2,6 +2,14 @@
 * Fix build of `posix-types` and `posix-time2` on macOS before 10.12, which has no
   `clockid_t` or `clock_*` functions. The `clock_*` functions raise `ENOSYS`
   there (#36).
+* Fix `posix-unistd` `read`, `write`, `pread` and `pwrite` ignoring the buffer
+  offset. `write` and `pwrite` could also overflow a C buffer.
+* Fix `posix-unistd` `execv`, `execve` and `execvp` passing unterminated argument
+  lists.
+* Fix `posix-unistd` file offsets and sizes being truncated to 32 bits.
+* Fix `posix-unistd` `readlink` overflowing its buffer when `max_len` is below
+  1024, `confstr` returning a trailing NUL, and `gethostname` with names of the
+  maximum length.
 
 # 4.0.2 (2026-03-02)
 * Fixed segfault on 32bit architecture with enabled. LFS is enabled by default

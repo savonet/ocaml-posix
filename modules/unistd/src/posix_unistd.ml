@@ -14,34 +14,35 @@ let default_buf_len = 1024
 
 (* Basic I/O operations with OCaml-friendly API *)
 let read_wrapper ~name ~fn fd buf ofs len =
-  if ofs < 0 || len < 0 || ofs + len > Bytes.length buf then
+  if ofs < 0 || len < 0 || ofs > Bytes.length buf - len then
     invalid_arg (name ^ ": invalid offset or length");
   let fd = fd_to_int fd in
   let tmp = CArray.make char len in
   let result =
     Posix_errno.raise_on_neg ~call:name (fun () -> fn fd (CArray.start tmp) len)
   in
-  memcpy_to_bytes (ocaml_bytes_start buf) (CArray.start tmp) result;
+  memcpy_to_bytes (ocaml_bytes_start buf +@ ofs) (CArray.start tmp) result;
   result
 
 let write_wrapper ~name ~fn fd buf ofs len =
-  if ofs < 0 || len < 0 || ofs + len > Bytes.length buf then
+  if ofs < 0 || len < 0 || ofs > Bytes.length buf - len then
     invalid_arg (name ^ ": invalid offset or length");
   let fd = fd_to_int fd in
   let tmp = CArray.make char len in
-  memcpy_from_bytes (CArray.start tmp) (ocaml_bytes_start buf)
-    (Bytes.length buf);
+  memcpy_from_bytes (CArray.start tmp) (ocaml_bytes_start buf +@ ofs) len;
   Posix_errno.raise_on_neg ~call:name (fun () -> fn fd (CArray.start tmp) len)
 
 let read = read_wrapper ~name:"read" ~fn:read
 let write = write_wrapper ~name:"write" ~fn:write
 
 let pread fd buf ofs len offset =
+  let offset = Posix_types.Off.of_int offset in
   read_wrapper ~name:"pread"
     ~fn:(fun fd buf len -> pread fd buf len offset)
     fd buf ofs len
 
 let pwrite fd buf ofs len offset =
+  let offset = Posix_types.Off.of_int offset in
   write_wrapper ~name:"pwrite"
     ~fn:(fun fd buf len -> pwrite fd buf len offset)
     fd buf ofs len
@@ -88,7 +89,7 @@ let readlink ?(max_len = default_buf_len) path =
   let buf = CArray.make char max_len in
   let len =
     Posix_errno.raise_on_neg ~call:"readlink" (fun () ->
-        readlink path (CArray.start buf) default_buf_len)
+        readlink path (CArray.start buf) max_len)
   in
   string_from_ptr (CArray.start buf) ~length:len
 
@@ -118,13 +119,15 @@ type seek_command = Seek_set | Seek_cur | Seek_end
 
 let lseek fd offset whence =
   let fd = fd_to_int fd in
+  let offset = Posix_types.Off.of_int offset in
   let whence =
     match whence with
       | Seek_set -> seek_set
       | Seek_cur -> seek_cur
       | Seek_end -> seek_end
   in
-  Posix_errno.raise_on_neg ~call:"lseek" (fun () -> lseek fd offset whence)
+  Posix_errno.raise_on_neg ~call:"lseek" (fun () ->
+      Posix_types.Off.to_int (lseek fd offset whence))
 
 (* File permissions and ownership *)
 type access_permission = [ `Read | `Write | `Execute | `Exists ]
@@ -162,11 +165,13 @@ let lchown path uid gid =
     (Posix_errno.raise_on_neg ~call:"lchown" (fun () -> lchown path uid gid))
 
 let truncate path length =
+  let length = Posix_types.Off.of_int length in
   ignore
     (Posix_errno.raise_on_neg ~call:"truncate" (fun () -> truncate path length))
 
 let ftruncate fd length =
   let fd = fd_to_int fd in
+  let length = Posix_types.Off.of_int length in
   ignore
     (Posix_errno.raise_on_neg ~call:"ftruncate" (fun () -> ftruncate fd length))
 
@@ -175,6 +180,7 @@ type lock_command = [ `Unlock | `Lock | `Test_lock | `Try_lock ]
 
 let lockf fd cmd size =
   let fd = fd_to_int fd in
+  let size = Posix_types.Off.of_int size in
   let cmd =
     match cmd with
       | `Unlock -> f_ulock
@@ -270,7 +276,8 @@ let confstr name =
   let buf = Bytes.create size in
   let ret = confstr_bytes name (ocaml_bytes_start buf) size in
   assert (ret = size);
-  Bytes.unsafe_to_string buf
+  (* The size reported by confstr includes the terminating NUL. *)
+  Bytes.sub_string buf 0 (max 0 (size - 1))
 
 (* Signal/timer *)
 let pause () =
@@ -319,10 +326,11 @@ let tcsetpgrp fd pgrp =
 let gethostid () = Signed.Long.to_int64 (gethostid ())
 
 let gethostname () =
-  let buf = CArray.make char host_name_max in
+  let len = host_name_max + 1 in
+  let buf = CArray.make char len in
   ignore
     (Posix_errno.raise_on_neg ~call:"gethostname" (fun () ->
-         gethostname (CArray.start buf) host_name_max));
+         gethostname (CArray.start buf) len));
   string_from_ptr (CArray.start buf) ~length:(strlen (CArray.start buf))
 
 let sethostname name =
@@ -344,21 +352,32 @@ let getlogin_r ?(len = login_name_max) () =
           (Unix.Unix_error (Posix_errno.int_to_unix_error n, "getlogin_r", ""))
 
 (* Program execution *)
+
+(* Calls [f] with a NULL-terminated array of C strings. The array only holds raw
+   addresses: the strings must stay reachable until [f] returns. *)
+let with_string_array strings f =
+  let strings = List.map CArray.of_string strings in
+  let array =
+    CArray.of_list (ptr char)
+      (List.map CArray.start strings @ [from_voidp char null])
+  in
+  let result = f (CArray.start array) in
+  ignore (Sys.opaque_identity strings);
+  result
+
 let execv path args =
-  let args_arr = CArray.of_list string ((path :: args) @ [""]) in
-  ignore
-    (Posix_errno.raise_on_neg ~call:"execv" (fun () ->
-         execv path (CArray.start args_arr)))
+  with_string_array (path :: args) (fun args ->
+      ignore
+        (Posix_errno.raise_on_neg ~call:"execv" (fun () -> execv path args)))
 
 let execve path args env =
-  let args_arr = CArray.of_list string ((path :: args) @ [""]) in
-  let env_arr = CArray.of_list string (env @ [""]) in
-  ignore
-    (Posix_errno.raise_on_neg ~call:"execve" (fun () ->
-         execve path (CArray.start args_arr) (CArray.start env_arr)))
+  with_string_array (path :: args) (fun args ->
+      with_string_array env (fun env ->
+          ignore
+            (Posix_errno.raise_on_neg ~call:"execve" (fun () ->
+                 execve path args env))))
 
 let execvp file args =
-  let args_arr = CArray.of_list string ((file :: args) @ [""]) in
-  ignore
-    (Posix_errno.raise_on_neg ~call:"execvp" (fun () ->
-         execvp file (CArray.start args_arr)))
+  with_string_array (file :: args) (fun args ->
+      ignore
+        (Posix_errno.raise_on_neg ~call:"execvp" (fun () -> execvp file args)))
