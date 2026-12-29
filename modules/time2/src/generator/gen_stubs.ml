@@ -2,8 +2,8 @@ module Stubs = Posix_base.Generators.Stubs (struct
   module Stubs = Posix_time2_stubs.Def
 
   let c_headers =
-    {|
-#include <time.h>
+    Posix_base.clock_c_headers
+    ^ {|
 #include <sys/time.h>
 
 static inline void ocaml_posix_time2_fd_zero(fd_set *fdset) {
@@ -27,7 +27,7 @@ static inline void ocaml_posix_time2_fd_clr(int fd, fd_set *fdset) {
 #define TIMING_GIGA (1000000000)
 
 /* timespec difference (monotonic) right - left */
-inline void timespec_monodiff_rml(struct timespec *ts_out,
+static inline void timespec_monodiff_rml(struct timespec *ts_out,
                                     const struct timespec *ts_in) {
     ts_out->tv_sec = ts_in->tv_sec - ts_out->tv_sec;
     ts_out->tv_nsec = ts_in->tv_nsec - ts_out->tv_nsec;
@@ -37,7 +37,7 @@ inline void timespec_monodiff_rml(struct timespec *ts_out,
     }
 }
 
-inline int clock_nanosleep(clock_t clock_id, int flags, const struct timespec *req, struct timespec *rem) {
+static inline int clock_nanosleep(clock_t clock_id, int flags, const struct timespec *req, struct timespec *rem) {
   struct timespec ts_delta;
   if (flags == 0) {
     // clock_id is ignored in this case

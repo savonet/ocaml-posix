@@ -136,7 +136,11 @@ type clock =
   | `Process_cputime  (** CPU time consumed by the process *)
   | `Thread_cputime  (** CPU time consumed by the thread *) ]
 
-(** {1 Clock Functions} *)
+(** {1 Clock Functions}
+
+    macOS before 10.12 has no POSIX clocks. When built there, {!clock_getres},
+    {!clock_gettime}, {!clock_settime} and absolute {!clock_nanosleep} raise
+    [Unix.Unix_error (Unix.ENOSYS, _, _)]. *)
 
 (** Convert broken-down time to a string. See
     {{:https://pubs.opengroup.org/onlinepubs/9699919799/functions/asctime.html}

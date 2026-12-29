@@ -1,3 +1,8 @@
+# 4.0.3 (unreleased)
+* Fix build of `posix-types` and `posix-time2` on macOS before 10.12, which has no
+  `clockid_t` or `clock_*` functions. The `clock_*` functions raise `ENOSYS`
+  there (#36).
+
 # 4.0.2 (2026-03-02)
 * Fixed segfault on 32bit architecture with enabled. LFS is enabled by default
   now on 32bit architectures.

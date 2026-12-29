@@ -29,8 +29,9 @@ module Constants = Posix_base.Generators.Types (struct
        #include <sys/time.h>\n\
        #include <unistd.h>\n\n\
        #define POSIX_TYPES_LFS64 (sizeof(off_t) > 4)\n\n\
+       %s\n\
        %s"
-      defines
+      Posix_base.clock_c_headers defines
 end)
 
 let () = Constants.gen ()
