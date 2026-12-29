@@ -1,4 +1,4 @@
-(lang dune 3.20)
+(lang dune 3.22)
 (name posix-bindings)
 (source (github savonet/ocaml-posix))
 (license MIT)

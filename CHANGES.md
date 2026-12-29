@@ -21,6 +21,9 @@
   is in the past.
 * Fix `posix-time2` `select` accepting a file descriptor equal to `FD_SETSIZE`.
 * Remove the `dune-configurator` dependency from `posix-socket`.
+* Cross-compile with the same rules as native builds, using dune's `--target-exec`.
+  Requires dune 3.22. Cross builds must now pass `--target-exec` or set
+  `DUNE_TARGET_EXEC`.
 
 # 4.0.2 (2026-03-02)
 * Fixed segfault on 32bit architecture with enabled. LFS is enabled by default

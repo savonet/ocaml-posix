@@ -10,4 +10,6 @@
  (deps
   (:gen ../generator/gen_constants_c))
  (action
-  (system "%{gen} > %{targets}")))
+  (with-stdout-to
+   %{targets}
+   (run %{gen}))))

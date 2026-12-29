@@ -9,7 +9,7 @@ license: "MIT"
 homepage: "https://github.com/savonet/ocaml-posix"
 bug-reports: "https://github.com/savonet/ocaml-posix/issues"
 depends: [
-  "dune" {>= "3.20"}
+  "dune" {>= "3.22"}
   "posix-types" {= version}
   "posix-socket" {= version}
   "posix-socket-unix" {= version}
