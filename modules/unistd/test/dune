@@ -26,3 +26,71 @@
  (package posix-unistd)
  (action
   (run %{exe:test.exe})))
+
+(executable
+ (name test_buffer_offsets)
+ (modules test_buffer_offsets)
+ (libraries unix posix-unistd))
+
+(rule
+ (alias citest)
+ (package posix-unistd)
+ (action
+  (run %{exe:test_buffer_offsets.exe})))
+
+(executable
+ (name test_confstr)
+ (modules test_confstr)
+ (libraries unix posix-unistd))
+
+(rule
+ (alias citest)
+ (package posix-unistd)
+ (action
+  (run %{exe:test_confstr.exe})))
+
+(executable
+ (name test_exec)
+ (modules test_exec)
+ (libraries unix posix-unistd))
+
+(rule
+ (alias citest)
+ (package posix-unistd)
+ (action
+  (run %{exe:test_exec.exe})))
+
+(executable
+ (name test_large_files)
+ (modules test_large_files)
+ (enabled_if %{arch_sixtyfour})
+ (libraries unix posix-unistd))
+
+(rule
+ (alias citest)
+ (package posix-unistd)
+ (enabled_if %{arch_sixtyfour})
+ (action
+  (run %{exe:test_large_files.exe})))
+
+(executable
+ (name test_readlink_max_len)
+ (modules test_readlink_max_len)
+ (libraries unix posix-unistd))
+
+(rule
+ (alias citest)
+ (package posix-unistd)
+ (action
+  (run %{exe:test_readlink_max_len.exe})))
+
+(executable
+ (name test_exec_nul)
+ (modules test_exec_nul)
+ (libraries unix posix-unistd))
+
+(rule
+ (alias citest)
+ (package posix-unistd)
+ (action
+  (run %{exe:test_exec_nul.exe})))

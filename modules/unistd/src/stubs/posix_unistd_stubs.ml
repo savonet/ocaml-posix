@@ -54,11 +54,16 @@ module Def (F : Cstubs.FOREIGN) = struct
     foreign "lchown"
       (string @-> Posix_types.uid_t @-> Posix_types.gid_t @-> returning int)
 
-  let truncate = foreign "truncate" (string @-> int @-> returning int)
-  let ftruncate = foreign "ftruncate" (int @-> int @-> returning int)
+  let truncate =
+    foreign "truncate" (string @-> Posix_types.off_t @-> returning int)
+
+  let ftruncate =
+    foreign "ftruncate" (int @-> Posix_types.off_t @-> returning int)
 
   (* File locking *)
-  let lockf = foreign "lockf" (int @-> int @-> int @-> returning int)
+  let lockf =
+    foreign "lockf" (int @-> int @-> Posix_types.off_t @-> returning int)
+
   let getpid = foreign "getpid" (void @-> returning int)
   let getppid = foreign "getppid" (void @-> returning int)
   let getpgid = foreign "getpgid" (int @-> returning int)
