@@ -1,5 +1,6 @@
 (executable
  (name test)
+ (modules test)
  (libraries posix-resource unix))
 
 (rule
@@ -7,3 +8,14 @@
  (package posix-resource)
  (action
   (run %{exe:test.exe})))
+
+(executable
+ (name test_negative_priority)
+ (modules test_negative_priority)
+ (libraries unix posix-resource))
+
+(rule
+ (alias citest)
+ (package posix-resource)
+ (action
+  (run %{exe:test_negative_priority.exe})))

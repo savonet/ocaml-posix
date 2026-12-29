@@ -1,5 +1,6 @@
 (executable
  (name test)
+ (modules test)
  (libraries posix-stat unix))
 
 (rule
@@ -7,3 +8,14 @@
  (package posix-stat)
  (action
   (run %{exe:test.exe})))
+
+(executable
+ (name test_dirfd_stdin)
+ (modules test_dirfd_stdin)
+ (libraries unix posix-stat))
+
+(rule
+ (alias citest)
+ (package posix-stat)
+ (action
+  (run %{exe:test_dirfd_stdin.exe})))

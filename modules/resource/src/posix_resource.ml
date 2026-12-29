@@ -89,10 +89,12 @@ let getrusage who =
   from_rusage ru
 
 (* Priority functions *)
+
+(* -1 is also a valid priority: only errno tells it from an error. *)
 let getpriority which who =
   Posix_errno.raise_on_error ~call:"getpriority"
     (fun () -> getpriority which who)
-    (fun n -> n = -1)
+    (fun n -> n = -1 && Posix_errno.get_errno_int () <> 0n)
 
 let setpriority which who prio =
   ignore

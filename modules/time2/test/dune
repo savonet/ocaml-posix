@@ -48,3 +48,25 @@
   (= %{ocaml-config:system} macosx))
  (action
   (run ./missing_clocks)))
+
+(executable
+ (name test_clock_nanosleep)
+ (modules test_clock_nanosleep)
+ (libraries unix posix-time2))
+
+(rule
+ (alias citest)
+ (package posix-time2)
+ (action
+  (run %{exe:test_clock_nanosleep.exe})))
+
+(executable
+ (name test_select_bounds)
+ (modules test_select_bounds)
+ (libraries unix posix-time2 posix-time2.types))
+
+(rule
+ (alias citest)
+ (package posix-time2)
+ (action
+  (run %{exe:test_select_bounds.exe})))

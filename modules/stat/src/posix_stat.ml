@@ -96,30 +96,32 @@ let mkfifo path mode =
   ignore (Posix_errno.raise_on_neg ~call:"mkfifo" (fun () -> mkfifo path mode))
 
 (* *at functions with optional arguments *)
-let fstatat ?(dirfd = Unix.stdin) ?(flags = []) path =
+let dirfd_to_int = function None -> at_fdcwd | Some fd -> fd_to_int fd
+
+let fstatat ?dirfd ?(flags = []) path =
   let st = make Types.Stat.t in
-  let fd_int = if dirfd = Unix.stdin then at_fdcwd else fd_to_int dirfd in
+  let fd_int = dirfd_to_int dirfd in
   let flags_int = List.fold_left ( lor ) 0 flags in
   ignore
     (Posix_errno.raise_on_neg ~call:"fstatat" (fun () ->
          fstatat fd_int path (addr st) flags_int));
   from_stat st
 
-let fchmodat ?(dirfd = Unix.stdin) ?(flags = []) path mode =
-  let fd_int = if dirfd = Unix.stdin then at_fdcwd else fd_to_int dirfd in
+let fchmodat ?dirfd ?(flags = []) path mode =
+  let fd_int = dirfd_to_int dirfd in
   let flags_int = List.fold_left ( lor ) 0 flags in
   ignore
     (Posix_errno.raise_on_neg ~call:"fchmodat" (fun () ->
          fchmodat fd_int path mode flags_int))
 
-let mkdirat ?(dirfd = Unix.stdin) path mode =
-  let fd_int = if dirfd = Unix.stdin then at_fdcwd else fd_to_int dirfd in
+let mkdirat ?dirfd path mode =
+  let fd_int = dirfd_to_int dirfd in
   ignore
     (Posix_errno.raise_on_neg ~call:"mkdirat" (fun () ->
          mkdirat fd_int path mode))
 
-let mkfifoat ?(dirfd = Unix.stdin) path mode =
-  let fd_int = if dirfd = Unix.stdin then at_fdcwd else fd_to_int dirfd in
+let mkfifoat ?dirfd path mode =
+  let fd_int = dirfd_to_int dirfd in
   ignore
     (Posix_errno.raise_on_neg ~call:"mkfifoat" (fun () ->
          mkfifoat fd_int path mode))
