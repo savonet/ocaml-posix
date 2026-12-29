@@ -90,9 +90,13 @@ let getrusage who =
 
 (* Priority functions *)
 let getpriority which who =
-  Posix_errno.raise_on_error ~call:"getpriority"
-    (fun () -> getpriority which who)
-    (fun n -> n = -1)
+  let error = allocate int 0 in
+  let priority = getpriority which who error in
+  match !@error with
+    | 0 -> priority
+    | error ->
+        let error = Posix_errno.int_to_unix_error (Nativeint.of_int error) in
+        raise (Unix.Unix_error (error, "getpriority", ""))
 
 let setpriority which who prio =
   ignore

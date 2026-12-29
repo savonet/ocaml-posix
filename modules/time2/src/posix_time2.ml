@@ -261,14 +261,16 @@ let nanosleep timespec =
       let timespec = Timespec.from_timespec timespec in
       match nanosleep (addr timespec) null with 0 -> Some () | _ -> None)
 
+(* Returns its error code instead of setting errno. *)
 let clock_nanosleep ~absolute ~clock timespec =
-  Posix_errno.raise_on_none ~call:"clock_nanosleep" (fun () ->
-      let timespec = Timespec.from_timespec timespec in
-      let absolute = if absolute then Posix_time2_types.timer_abstime else 0 in
-      let clock_id = clock_id_of_clock clock in
-      match clock_nanosleep clock_id absolute (addr timespec) null with
-        | 0 -> Some ()
-        | _ -> None)
+  let timespec = Timespec.from_timespec timespec in
+  let absolute = if absolute then Posix_time2_types.timer_abstime else 0 in
+  let clock_id = clock_id_of_clock clock in
+  match clock_nanosleep clock_id absolute (addr timespec) null with
+    | 0 -> ()
+    | error ->
+        let error = Posix_errno.int_to_unix_error (Nativeint.of_int error) in
+        raise (Unix.Unix_error (error, "clock_nanosleep", ""))
 
 type itimer = [ `Real | `Virtual | `Prof ]
 
@@ -308,7 +310,7 @@ let select r w e timeval =
         List.iter
           (fun fd ->
             let fd = Obj.magic fd in
-            if fd > Posix_time2_types.fd_setsize then
+            if fd >= Posix_time2_types.fd_setsize then
               failwith "invalid Unix.file_descriptor!";
             if fd > !maxfd then maxfd := fd;
             fd_set fd set)

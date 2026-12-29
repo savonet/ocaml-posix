@@ -13,6 +13,9 @@ module Def (F : Cstubs.FOREIGN) = struct
   let getrusage = foreign "getrusage" (int @-> ptr Rusage.t @-> returning int)
 
   (* Priority functions *)
-  let getpriority = foreign "getpriority" (int @-> int @-> returning int)
+  let getpriority =
+    foreign "posix_resource_getpriority"
+      (int @-> int @-> ptr int @-> returning int)
+
   let setpriority = foreign "setpriority" (int @-> int @-> int @-> returning int)
 end

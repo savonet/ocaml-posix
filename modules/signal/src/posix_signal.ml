@@ -81,16 +81,18 @@ let sigismember sigset signal =
         | 1 -> Some true
         | _ -> Some false)
 
+(* Returns its error code instead of setting errno. *)
 let pthread_sigmask action sigset =
-  Posix_errno.raise_on_none ~call:"pthread_sigmask" (fun () ->
-      let action = int_of_action action in
-      let sigset =
-        match sigset with Some p -> p | None -> from_voidp Types.sigset_t null
-      in
-      let old_sigset = allocate_n Types.sigset_t ~count:1 in
-      match pthread_sigmask action sigset old_sigset with
-        | x when x < 0 -> None
-        | _ -> Some old_sigset)
+  let action = int_of_action action in
+  let sigset =
+    match sigset with Some p -> p | None -> from_voidp Types.sigset_t null
+  in
+  let old_sigset = allocate_n Types.sigset_t ~count:1 in
+  match pthread_sigmask action sigset old_sigset with
+    | 0 -> old_sigset
+    | error ->
+        let error = Posix_errno.int_to_unix_error (Nativeint.of_int error) in
+        raise (Unix.Unix_error (error, "pthread_sigmask", ""))
 
 let sigprocmask action sigset =
   Posix_errno.raise_on_none ~call:"sigprocmask" (fun () ->

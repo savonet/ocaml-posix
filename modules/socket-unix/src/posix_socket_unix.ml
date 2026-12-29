@@ -38,11 +38,11 @@ let from_unix_sockaddr = function
         if String.length path > sun_path_len then String.sub path 0 sun_path_len
         else path
       in
-      let ret = ref [] in
-      String.iter (fun c -> ret := c :: !ret) path;
-      let path = CArray.of_list char (List.rev !ret) in
       let s = SockaddrUnix.from_sockaddr_storage ss in
       s |-> SockaddrUnix.sun_family <-@ af_unix;
-      s |-> SockaddrUnix.sun_path <-@ path;
+      let sun_path = !@(s |-> SockaddrUnix.sun_path) in
+      String.iteri (CArray.set sun_path) path;
+      if String.length path < sun_path_len then
+        CArray.set sun_path (String.length path) '\000';
       from_ptr Sockaddr.t ss
   | sockaddr -> from_unix_sockaddr sockaddr

@@ -41,14 +41,15 @@ static inline int clock_nanosleep(clock_t clock_id, int flags, const struct time
   struct timespec ts_delta;
   if (flags == 0) {
     // clock_id is ignored in this case
-    return nanosleep(req, rem);
+    return nanosleep(req, rem) == 0 ? 0 : errno;
   }
 
   int retval = clock_gettime(clock_id, &ts_delta );
-  if (retval != 0) return retval;
+  if (retval != 0) return errno;
 
   timespec_monodiff_rml(&ts_delta, req);
-  return nanosleep(&ts_delta, NULL);
+  if (ts_delta.tv_sec < 0) return 0;
+  return nanosleep(&ts_delta, NULL) == 0 ? 0 : errno;
 }
 
 #endif

@@ -1,5 +1,6 @@
 (executable
  (name test)
+ (modules test)
  (libraries posix-socket-unix))
 
 (rule
@@ -7,3 +8,14 @@
  (package posix-socket-unix)
  (action
   (run %{exe:test.exe})))
+
+(executable
+ (name test_path_lengths)
+ (modules test_path_lengths)
+ (libraries unix posix-socket-unix))
+
+(rule
+ (alias citest)
+ (package posix-socket-unix)
+ (action
+  (run %{exe:test_path_lengths.exe})))
