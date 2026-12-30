@@ -1,4 +1,7 @@
-# 4.0.3 (unreleased)
+# 4.1.0 (2026-12-30)
+* Cross-compile with the same rules as native builds, using dune's `--target-exec`.
+  Requires dune 3.22. Cross builds must now pass `--target-exec` or set
+  `DUNE_TARGET_EXEC`.
 * Fix build of `posix-types` and `posix-time2` on macOS before 10.12, which has no
   `clockid_t` or `clock_*` functions. The `clock_*` functions raise `ENOSYS`
   there (#36).
@@ -21,9 +24,6 @@
   is in the past.
 * Fix `posix-time2` `select` accepting a file descriptor equal to `FD_SETSIZE`.
 * Remove the `dune-configurator` dependency from `posix-socket`.
-* Cross-compile with the same rules as native builds, using dune's `--target-exec`.
-  Requires dune 3.22. Cross builds must now pass `--target-exec` or set
-  `DUNE_TARGET_EXEC`.
 
 # 4.0.2 (2026-03-02)
 * Fixed segfault on 32bit architecture with enabled. LFS is enabled by default
