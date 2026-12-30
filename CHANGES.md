@@ -23,6 +23,7 @@
 * Fix `posix-time2` `clock_nanosleep` failing on macOS when an absolute deadline
   is in the past.
 * Fix `posix-time2` `select` accepting a file descriptor equal to `FD_SETSIZE`.
+* Fix `posix-socket` `getnameinfo` crashing on a null address with musl (#2).
 * Remove the `dune-configurator` dependency from `posix-socket`.
 
 # 4.0.2 (2026-03-02)

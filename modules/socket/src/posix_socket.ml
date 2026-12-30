@@ -69,6 +69,7 @@ let sockaddr_len s =
                (Sa_family.to_int id)))
 
 let getnameinfo sockaddr_ptr =
+  if is_null sockaddr_ptr then raise (Error `FAMILY);
   let s = allocate_n char ~count:ni_maxhost in
   let p = allocate_n char ~count:ni_maxserv in
   match
